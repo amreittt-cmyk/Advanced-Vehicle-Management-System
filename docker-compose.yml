@@ -3,7 +3,7 @@ services:
   mysql:
     image: mysql:8.4
     environment:
-      MYSQL_DATABASE: superstore_inventory
+      MYSQL_DATABASE: vehicle_management_system
       MYSQL_ROOT_PASSWORD: root
     ports:
       - "3306:3306"
@@ -13,7 +13,7 @@ services:
   app:
     build: .
     environment:
-      DB_URL: jdbc:mysql://mysql:3306/superstore_inventory
+      DB_URL: jdbc:mysql://mysql:3306/vehicle_management_system
       DB_USERNAME: root
       DB_PASSWORD: root
     ports:

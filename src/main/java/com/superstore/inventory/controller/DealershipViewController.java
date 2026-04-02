@@ -71,7 +71,7 @@ public class DealershipViewController {
         model.addAttribute("recentRepairs", repairOrderService.findRecent());
         model.addAttribute("recentSales", vehicleSalesService.findRecent());
         model.addAttribute("topModels", dealershipReportService.getReportSummary().topModels());
-        return "dashboard-real";
+        return "dashboard";
     }
 
     @GetMapping("/vehicles")
@@ -82,7 +82,7 @@ public class DealershipViewController {
         model.addAttribute("vehicleForm", defaultVehicleForm());
         model.addAttribute("imageUploadSession", imageUploadSessionService.createSession(request.getScheme(), request.getServerName(), request.getServerPort()));
         model.addAttribute("query", q == null ? "" : q);
-        return "products-real";
+        return "vehicles";
     }
 
     @PostMapping("/vehicles")
@@ -97,7 +97,7 @@ public class DealershipViewController {
             model.addAttribute("vehicleStatuses", VehicleStatus.values());
             model.addAttribute("query", "");
             model.addAttribute("imageUploadSession", null);
-            return "products-real";
+            return "vehicles";
         }
         vehicleCatalogService.create(form);
         redirectAttributes.addFlashAttribute("successMessage", "Vehicle listed successfully.");
