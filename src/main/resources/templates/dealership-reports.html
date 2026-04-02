@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dealership Reports</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <h2>Vehicle MS</h2>
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/vehicles}">Vehicle Listings</a>
+        <a th:href="@{/garage-repairs}">Garage Repairs</a>
+        <a th:href="@{/vehicle-sales}">Sales & Dispatch</a>
+        <a class="active" th:href="@{/reports}">Reports</a>
+        <a th:href="@{/showroom-display}" target="_blank" rel="noopener">Display Monitor</a>
+    </aside>
+    <main class="content">
+        <div class="topbar">
+            <div>
+                <h1>Dealership Reports</h1>
+                <p>Power BI-style operating view for sales, profit, repair cost, inventory status, and most-used models.</p>
+            </div>
+            <a class="button-link" th:href="@{/reports/print(print=true)}" target="_blank" rel="noopener">Open PDF Report</a>
+        </div>
+
+        <div class="card-grid">
+            <div class="card"><h3>Month Sales</h3><p class="metric" th:text="${#numbers.formatDecimal(reportSummary.monthSales,1,'COMMA',2,'POINT')}">0</p><p class="subtext">Gross vehicle revenue</p></div>
+            <div class="card"><h3>Month Profit</h3><p class="metric" th:text="${#numbers.formatDecimal(reportSummary.monthProfit,1,'COMMA',2,'POINT')}">0</p><p class="subtext">After CP and repairs</p></div>
+            <div class="card"><h3>Repair Spend</h3><p class="metric" th:text="${#numbers.formatDecimal(reportSummary.monthRepairCost,1,'COMMA',2,'POINT')}">0</p><p class="subtext">Garage and reconditioning cost</p></div>
+            <div class="card"><h3>Avg Margin</h3><p class="metric" th:text="${#numbers.formatDecimal(reportSummary.averageVehicleMargin,1,'COMMA',2,'POINT')}">0</p><p class="subtext">Per vehicle sale</p></div>
+        </div>
+
+        <div class="report-chart-grid">
+            <section class="panel chart-panel">
+                <h3>Inventory By Status</h3>
+                <div class="chart-bars">
+                    <div class="chart-bar-row" th:each="row : ${inventoryByStatus}">
+                        <div class="chart-bar-meta"><strong th:text="${row.label}">AVAILABLE</strong><span th:text="${row.value}">0</span></div>
+                        <div class="chart-track"><div class="chart-fill" style="background:#0f766e;" th:style="'width:' + ${row.width} + '%'"></div></div>
+                    </div>
+                </div>
+            </section>
+            <section class="panel chart-panel">
+                <h3>Sales By Make</h3>
+                <div class="chart-bars compact-bars">
+                    <div class="chart-bar-row" th:each="row : ${salesByMake}">
+                        <div class="chart-bar-meta"><strong th:text="${row.label}">Toyota</strong><span th:text="${row.value}">0</span></div>
+                        <div class="chart-track"><div class="chart-fill" style="background:#1d4ed8;" th:style="'width:' + ${row.width} + '%'"></div></div>
+                    </div>
+                </div>
+            </section>
+            <section class="panel chart-panel">
+                <h3>Repair Volume By Garage</h3>
+                <div class="chart-bars compact-bars">
+                    <div class="chart-bar-row" th:each="row : ${repairsByGarage}">
+                        <div class="chart-bar-meta"><strong th:text="${row.label}">Garage</strong><span th:text="${row.value}">0</span></div>
+                        <div class="chart-track"><div class="chart-fill" style="background:#f59e0b;" th:style="'width:' + ${row.width} + '%'"></div></div>
+                    </div>
+                </div>
+            </section>
+            <section class="panel chart-panel">
+                <h3>Top Models</h3>
+                <div class="pill-row">
+                    <span class="pill" th:each="modelName : ${reportSummary.topModels}" th:text="${modelName}">Corolla</span>
+                </div>
+                <h3 style="margin-top:18px;">Margin Leaders</h3>
+                <div class="selection-list">
+                    <div class="selection-item" th:each="sale : ${marginLeaders}">
+                        <div><strong th:text="${sale.vehicle.year + ' ' + sale.vehicle.make + ' ' + sale.vehicle.model}">Vehicle</strong><div class="muted" th:text="${sale.dispatchSlipNumber + ' | ' + sale.customer.name}">Slip</div></div>
+                        <span class="pill" th:text="${#numbers.formatDecimal(sale.profitAmount,1,'COMMA',2,'POINT')}">0</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="split-layout">
+            <section class="panel">
+                <h3>Recent Closed Deals</h3>
+                <table class="table table-compact">
+                    <thead><tr><th>Date</th><th>Slip</th><th>Vehicle</th><th>Customer</th><th>Amount</th></tr></thead>
+                    <tbody>
+                    <tr th:each="sale : ${recentSales}">
+                        <td th:text="${#temporals.format(sale.soldAt,'dd MMM yyyy')}">Date</td>
+                        <td class="mono" th:text="${sale.dispatchSlipNumber}">DSP</td>
+                        <td th:text="${sale.vehicle.make + ' ' + sale.vehicle.model}">Vehicle</td>
+                        <td th:text="${sale.customer.name}">Customer</td>
+                        <td th:text="${#numbers.formatDecimal(sale.saleAmount,1,'COMMA',2,'POINT')}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </section>
+            <section class="panel">
+                <h3>Recent Garage Jobs</h3>
+                <table class="table table-compact">
+                    <thead><tr><th>Repair</th><th>Vehicle</th><th>Garage</th><th>Total Cost</th></tr></thead>
+                    <tbody>
+                    <tr th:each="repair : ${recentRepairs}">
+                        <td class="mono" th:text="${repair.repairCode}">RO</td>
+                        <td th:text="${repair.vehicle.make + ' ' + repair.vehicle.model}">Vehicle</td>
+                        <td th:text="${repair.garagePartner.name}">Garage</td>
+                        <td th:text="${#numbers.formatDecimal(repair.totalRepairCost,1,'COMMA',2,'POINT')}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

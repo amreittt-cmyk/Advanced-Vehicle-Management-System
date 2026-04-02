@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Showroom Display</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="showroom-display-page">
+<main class="showroom-display-shell">
+    <section class="showroom-display-hero">
+        <div>
+            <span class="receipt-eyebrow">Showroom Display</span>
+            <h1>Featured Automobile Collection</h1>
+            <p>Premium display board for the office monitor, highlighting the most desired vehicles currently ready for dispatch or inquiry.</p>
+        </div>
+        <div class="pill-row">
+            <span class="pill" th:each="modelName : ${topModels}" th:text="${modelName}">Model</span>
+        </div>
+    </section>
+    <section class="showroom-display-grid">
+        <article class="display-card" th:each="vehicle : ${displayVehicles}">
+            <img class="display-card-image" th:src="@{${vehicle.imageUrl}}" th:alt="${vehicle.make + ' ' + vehicle.model}">
+            <div class="display-card-body">
+                <div class="toolbar toolbar-between">
+                    <strong th:text="${vehicle.year + ' ' + vehicle.make + ' ' + vehicle.model}">Vehicle</strong>
+                    <span class="badge ok" th:text="${vehicle.status}">AVAILABLE</span>
+                </div>
+                <p class="muted" th:text="${vehicle.trimLevel + ' | ' + vehicle.bodyType + ' | ' + vehicle.color}">Trim</p>
+                <div class="pill-row">
+                    <span class="pill" th:text="${vehicle.engine}">Engine</span>
+                    <span class="pill" th:text="${vehicle.transmission}">Transmission</span>
+                    <span class="pill" th:text="${vehicle.fuelType}">Fuel</span>
+                </div>
+                <p th:text="${vehicle.featuresSummary}">Features</p>
+                <div class="display-price-row">
+                    <span>Showroom Price</span>
+                    <strong th:text="${#numbers.formatDecimal(vehicle.showroomPrice,1,'COMMA',2,'POINT')}">0</strong>
+                </div>
+            </div>
+        </article>
+    </section>
+</main>
+</body>
+</html>

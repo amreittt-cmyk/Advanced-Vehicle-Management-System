@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#0f172a"/>
+  <rect x="32" y="32" width="576" height="296" rx="24" fill="#102a43"/>
+  <path d="M140 215h320l42-70c12-20 0-45-24-50l-88-17c-39-8-79-8-118 0l-61 13c-18 4-33 16-42 32l-29 50z" fill="#38bdf8"/>
+  <path d="M126 214h388c20 0 36 16 36 36v10H90v-10c0-20 16-36 36-36z" fill="#e2e8f0"/>
+  <circle cx="186" cy="260" r="40" fill="#0f172a"/>
+  <circle cx="186" cy="260" r="18" fill="#94a3b8"/>
+  <circle cx="454" cy="260" r="40" fill="#0f172a"/>
+  <circle cx="454" cy="260" r="18" fill="#94a3b8"/>
+  <text x="50" y="78" fill="#f8fafc" font-family="Segoe UI, sans-serif" font-size="28" font-weight="700">Showroom SUV</text>
+</svg>

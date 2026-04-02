@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receipt</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="receipt-page">
+    <div class="receipt-shell receipt-modern">
+        <div class="no-print toolbar">
+            <a class="button-link secondary" th:href="@{/sales}">Back to Checkout</a>
+            <button type="button" onclick="window.print()">Print Bill</button>
+        </div>
+
+        <section class="receipt-hero">
+            <div>
+                <span class="receipt-eyebrow">Superstore Front Desk</span>
+                <h1>Sales Receipt</h1>
+                <p class="muted">Modern lane summary for customer payment, return lookup, and store audit history.</p>
+            </div>
+            <div class="receipt-hero-meta">
+                <span class="receipt-status" th:text="${sale.paymentStatus}">APPROVED</span>
+                <strong class="mono" th:text="${sale.invoiceNumber}">INV-0000</strong>
+                <span class="muted" th:text="${#temporals.format(sale.saleDate, 'MMM dd, yyyy hh:mm a')}">Apr 01, 2026 08:59 PM</span>
+            </div>
+        </section>
+
+        <section class="receipt-top-grid">
+            <article class="receipt-card">
+                <span class="receipt-label">Customer</span>
+                <strong th:text="${sale.customerName != null ? sale.customerName : 'Walk-in Customer'}">Walk-in Customer</strong>
+                <span class="muted">Served by <span th:text="${sale.cashierName}">Lane 01</span></span>
+            </article>
+            <article class="receipt-card">
+                <span class="receipt-label">Payment</span>
+                <strong th:text="${sale.paymentMethod}">CASH</strong>
+                <span class="muted">Reference <span class="mono" th:text="${sale.paymentReference}">REF</span></span>
+            </article>
+            <article class="receipt-card">
+                <span class="receipt-label">Terminal</span>
+                <strong th:text="${sale.terminalLabel}">Lane 01 POS</strong>
+                <span class="muted" th:text="${'Scale ' + sale.scaleMode}">Scale MANUAL</span>
+            </article>
+        </section>
+
+        <section class="receipt-main-grid">
+            <div class="receipt-items-card">
+                <div class="receipt-section-head">
+                    <h3>Purchased Items</h3>
+                    <span class="pill" th:text="${sale.items.size() + ' line(s)'}">1 line(s)</span>
+                </div>
+                <table class="table receipt-table">
+                    <thead><tr><th>Item</th><th>Qty / Weight</th><th>Unit Price</th><th>Capture</th><th>Line Total</th></tr></thead>
+                    <tbody>
+                    <tr th:each="item : ${sale.items}">
+                        <td>
+                            <strong th:text="${item.product.name}">Item</strong>
+                            <div class="muted" th:text="${item.product.brand != null ? item.product.brand + ' | Aisle ' + item.product.aisle : 'Store item'}">Brand | Aisle</div>
+                        </td>
+                        <td th:text="${item.quantity + ' ' + item.product.unit}">Qty</td>
+                        <td th:text="${#numbers.formatDecimal(item.price, 1, 2)}">0.00</td>
+                        <td><span class="pill" th:text="${item.measurementSource != null ? item.measurementSource : 'MANUAL'}">MANUAL</span></td>
+                        <td th:text="${#numbers.formatDecimal(item.lineTotal, 1, 2)}">0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <aside class="receipt-summary-card">
+                <div class="receipt-total-hero">
+                    <span>Total Paid</span>
+                    <strong th:text="${#numbers.formatDecimal(sale.totalAmount, 1, 2)}">0.00</strong>
+                </div>
+
+                <div class="totals receipt-totals">
+                    <div class="total-line"><span>Subtotal</span><strong th:text="${#numbers.formatDecimal(sale.subtotalAmount, 1, 2)}">0.00</strong></div>
+                    <div class="total-line"><span>Tax</span><strong th:text="${#numbers.formatDecimal(sale.taxAmount, 1, 2)}">0.00</strong></div>
+                    <div class="total-line"><span>Discount</span><strong th:text="${#numbers.formatDecimal(sale.discountAmount, 1, 2)}">0.00</strong></div>
+                    <div class="total-line grand"><span>Grand Total</span><strong th:text="${#numbers.formatDecimal(sale.totalAmount, 1, 2)}">0.00</strong></div>
+                    <div class="total-line"><span>Amount Tendered</span><strong th:text="${#numbers.formatDecimal(sale.amountTendered, 1, 2)}">0.00</strong></div>
+                    <div class="total-line"><span>Change Due</span><strong th:text="${#numbers.formatDecimal(sale.changeDue, 1, 2)}">0.00</strong></div>
+                </div>
+
+                <div class="receipt-mini-grid">
+                    <div class="receipt-mini-card">
+                        <span class="receipt-label">Cashier</span>
+                        <strong th:text="${sale.cashierName}">Lane 01</strong>
+                    </div>
+                    <div class="receipt-mini-card">
+                        <span class="receipt-label">Status</span>
+                        <strong th:text="${sale.paymentStatus}">APPROVED</strong>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <section class="receipt-footer">
+            <div class="receipt-footer-note">
+                <strong>Store Notes</strong>
+                <p class="muted" th:if="${sale.notes}" th:text="${sale.notes}">No note captured.</p>
+                <p class="muted" th:unless="${sale.notes}">Thank you for shopping with Superstore. Keep this receipt for refunds, support, and reorder verification.</p>
+            </div>
+            <div class="receipt-footer-stamp">
+                <span class="receipt-label">Audit Trail</span>
+                <strong class="mono" th:text="${sale.paymentReference}">REF-123</strong>
+                <span class="muted" th:text="${#temporals.format(sale.saleDate, 'yyyy-MM-dd HH:mm:ss')}">2026-04-01 20:59:00</span>
+            </div>
+        </section>
+    </div>
+</div>
+<script th:if="${printMode}">
+    window.print();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Dispatch Slip</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="receipt-page">
+<div class="receipt-shell receipt-modern dispatch-slip">
+    <div class="receipt-hero">
+        <div>
+            <span class="receipt-eyebrow">Vehicle Dispatch Slip</span>
+            <h1>Ownership Release & Delivery Authorization</h1>
+            <p class="muted">This slip confirms showroom handover status for the named customer and vehicle, subject to payment and paperwork notes below.</p>
+        </div>
+        <div class="receipt-hero-meta">
+            <span class="receipt-status" th:text="${sale.ownershipPaperworkPending ? 'PAPERWORK PENDING' : 'DISPATCH APPROVED'}">DISPATCH APPROVED</span>
+            <strong class="mono" th:text="${sale.dispatchSlipNumber}">DSP-000000</strong>
+            <span th:text="${#temporals.format(sale.soldAt,'dd MMM yyyy HH:mm')}">01 Apr 2026 09:00</span>
+        </div>
+    </div>
+
+    <div class="receipt-top-grid">
+        <div class="receipt-card">
+            <span class="receipt-label">Customer</span>
+            <strong th:text="${sale.customer.name}">Customer</strong>
+            <span class="muted" th:text="${sale.customer.phone + ' | ' + sale.customer.email}">Contact</span>
+            <span class="muted" th:text="${sale.customer.address}">Address</span>
+            <span class="muted" th:text="${'Driving License: ' + sale.customer.driverLicenseNumber}">License</span>
+        </div>
+        <div class="receipt-card">
+            <span class="receipt-label">Vehicle</span>
+            <strong th:text="${sale.vehicle.year + ' ' + sale.vehicle.make + ' ' + sale.vehicle.model}">Vehicle</strong>
+            <span class="muted" th:text="${sale.vehicle.trimLevel + ' | ' + sale.vehicle.color + ' | ' + sale.vehicle.bodyType}">Trim</span>
+            <span class="muted mono" th:text="${sale.vehicle.stockNumber + ' | ' + sale.vehicle.vin}">VIN</span>
+            <span class="muted" th:text="${sale.vehicle.mileage + ' km | ' + sale.vehicle.engine + ' | ' + sale.vehicle.transmission}">Specs</span>
+        </div>
+        <div class="receipt-card">
+            <span class="receipt-label">Deal Terms</span>
+            <strong th:text="${sale.paymentMode}">Mode</strong>
+            <span class="muted" th:text="${sale.paidInFull ? 'Paid in full' : 'Partially paid / financed'}">Paid</span>
+            <span class="muted" th:text="${'Sale amount: ' + #numbers.formatDecimal(sale.saleAmount,1,'COMMA',2,'POINT')}">Amount</span>
+            <span class="muted" th:text="${'Finance provider: ' + (sale.financeProvider == null || #strings.isEmpty(sale.financeProvider) ? 'N/A' : sale.financeProvider)}">Provider</span>
+        </div>
+    </div>
+
+    <div class="receipt-main-grid">
+        <div class="receipt-items-card">
+            <div class="receipt-section-head">
+                <h3>Vehicle Features & Dispatch Notes</h3>
+                <span class="pill" th:text="${sale.salesExecutive}">Sales Executive</span>
+            </div>
+            <p th:text="${sale.vehicle.featuresSummary}">Features summary</p>
+            <div class="detail-card" th:text="${sale.vehicle.featuresDetail}">Feature details</div>
+            <div class="receipt-mini-grid" style="margin-top: 14px;">
+                <div class="receipt-mini-card"><span class="receipt-label">Warranty Notes</span><strong th:text="${sale.vehicle.warrantyNotes}">Warranty</strong></div>
+                <div class="receipt-mini-card"><span class="receipt-label">Remarks</span><strong th:text="${sale.remarks == null || #strings.isEmpty(sale.remarks) ? 'No special remarks recorded.' : sale.remarks}">Remarks</strong></div>
+            </div>
+        </div>
+
+        <div class="receipt-summary-card">
+            <div class="receipt-total-hero">
+                <span>Showroom Selling Price</span>
+                <strong th:text="${#numbers.formatDecimal(sale.saleAmount,1,'COMMA',2,'POINT')}">0</strong>
+            </div>
+            <div class="totals receipt-totals">
+                <div class="total-line"><span>CP / Acquisition Cost</span><strong th:text="${#numbers.formatDecimal(sale.vehicle.acquisitionCost,1,'COMMA',2,'POINT')}">0</strong></div>
+                <div class="total-line"><span>Maintenance Cost</span><strong th:text="${#numbers.formatDecimal(sale.maintenanceCost,1,'COMMA',2,'POINT')}">0</strong></div>
+                <div class="total-line"><span>Down Payment</span><strong th:text="${#numbers.formatDecimal(sale.downPayment,1,'COMMA',2,'POINT')}">0</strong></div>
+                <div class="total-line"><span>Financed Amount</span><strong th:text="${#numbers.formatDecimal(sale.financedAmount,1,'COMMA',2,'POINT')}">0</strong></div>
+                <div class="total-line grand"><span>Projected Profit</span><strong th:text="${#numbers.formatDecimal(sale.profitAmount,1,'COMMA',2,'POINT')}">0</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="receipt-footer">
+        <div class="receipt-footer-note">
+            <strong>Ownership & Dispatch Declaration</strong>
+            <p th:text="${sale.ownershipPaperworkPending ? 'Vehicle may be physically released to the customer, but ownership transfer paperwork remains pending and must be completed before final legal title handover.' : 'Vehicle ownership transfer and showroom dispatch are approved under the terms recorded above.'}">Declaration</p>
+            <p>This document can be saved as PDF and attached to finance or title-transfer files.</p>
+        </div>
+        <div class="receipt-footer-stamp">
+            <strong>Company Seal / Stamp</strong>
+            <div class="stamp-box">
+                Place authorized automobile company seal here
+            </div>
+            <p class="muted">Authorized signatory and showroom seal required.</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

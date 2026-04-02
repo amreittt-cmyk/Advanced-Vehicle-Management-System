@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#111827"/>
+  <rect x="32" y="32" width="576" height="296" rx="24" fill="#1f2937"/>
+  <path d="M124 216h378l-48-71c-10-15-25-26-43-31l-70-20c-31-9-63-8-94 3l-52 18c-17 6-31 18-39 34z" fill="#f59e0b"/>
+  <path d="M104 216h420c16 0 28 13 28 28v15H76v-15c0-15 13-28 28-28z" fill="#f8fafc"/>
+  <circle cx="190" cy="262" r="38" fill="#111827"/>
+  <circle cx="190" cy="262" r="17" fill="#9ca3af"/>
+  <circle cx="444" cy="262" r="38" fill="#111827"/>
+  <circle cx="444" cy="262" r="17" fill="#9ca3af"/>
+  <text x="50" y="78" fill="#f8fafc" font-family="Segoe UI, sans-serif" font-size="28" font-weight="700">Executive Sedan</text>
+</svg>

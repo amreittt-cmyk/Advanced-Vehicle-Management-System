@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#0b1120"/>
+  <rect x="32" y="32" width="576" height="296" rx="24" fill="#1e293b"/>
+  <path d="M118 212h396l-30-58c-13-25-34-44-59-53l-71-24c-35-12-73-12-108 0l-68 23c-23 8-41 25-52 45z" fill="#a855f7"/>
+  <path d="M94 212h450c18 0 32 14 32 32v17H62v-17c0-18 14-32 32-32z" fill="#f8fafc"/>
+  <circle cx="188" cy="264" r="40" fill="#0b1120"/>
+  <circle cx="188" cy="264" r="18" fill="#cbd5e1"/>
+  <circle cx="456" cy="264" r="40" fill="#0b1120"/>
+  <circle cx="456" cy="264" r="18" fill="#cbd5e1"/>
+  <text x="50" y="78" fill="#f8fafc" font-family="Segoe UI, sans-serif" font-size="28" font-weight="700">Luxury Line</text>
+</svg>

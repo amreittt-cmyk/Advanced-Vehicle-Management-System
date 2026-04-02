@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Photo Upload</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="login-shell">
+<main class="login-card" style="width:min(560px,94vw);">
+    <h1>Vehicle Photo Upload</h1>
+    <p class="muted">Use this page from your phone to upload the complete dealership photo set. Camera capture and gallery upload are both supported.</p>
+    <div class="alert" th:if="${successMessage}" th:text="${successMessage}">Uploaded</div>
+    <form method="post" enctype="multipart/form-data" th:action="@{/mobile/vehicle-image-upload}">
+        <input type="hidden" name="token" th:value="${token}">
+        <div class="form-grid">
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label>Photo Category</label>
+                <select name="categoryCode" id="categoryCodeSelect" required style="margin-bottom:12px;">
+                    <option th:each="status,iter : ${categoryStatuses}"
+                            th:value="${status.categoryCode}"
+                            th:text="${status.categoryLabel + ' | Required: ' + status.minimumRequired + ' | Uploaded: ' + status.currentCount}"
+                            th:selected="${iter.index == 0}"></option>
+                </select>
+                <div class="mobile-category-grid">
+                    <label class="mobile-category-card"
+                           th:each="status,iter : ${categoryStatuses}"
+                           th:classappend="${iter.index == 0 ? ' selected' : ''}">
+                        <input type="radio"
+                               name="categoryCodeCard"
+                               th:value="${status.categoryCode}"
+                               th:checked="${iter.index == 0}">
+                        <strong th:text="${status.categoryLabel}">Dashboard</strong>
+                        <span th:text="${'Required: ' + status.minimumRequired}">Required: 1</span>
+                        <span th:text="${status.currentCount + ' uploaded'}">0 uploaded</span>
+                    </label>
+                </div>
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label>Capture From Camera</label>
+                <input type="file" name="cameraPhotos" accept="image/*" capture="environment" multiple>
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label>Upload From Device Gallery</label>
+                <input type="file" name="galleryPhotos" accept="image/*" multiple>
+            </div>
+        </div>
+        <div class="toolbar" style="margin-top: 16px;">
+            <button type="submit">Upload Photos</button>
+        </div>
+    </form>
+    <div class="detail-card" th:if="${session != null}">
+        <strong>Mandatory Upload Checklist</strong>
+        <div class="selection-list" style="margin-top:12px;">
+            <div class="selection-item" th:each="status : ${categoryStatuses}">
+                <div><strong th:text="${status.categoryLabel}">Dashboard</strong><div class="muted" th:text="${'Minimum required: ' + status.minimumRequired}">Required</div></div>
+                <span class="pill" th:text="${status.currentCount + ' uploaded'}">0 uploaded</span>
+            </div>
+        </div>
+    </div>
+    <div class="detail-card" th:if="${session != null and !#lists.isEmpty(session.uploadedImages)}">
+        <strong>Uploaded Images</strong>
+        <div class="uploaded-thumb-grid" style="margin-top:12px;">
+            <div th:each="image : ${session.uploadedImages}">
+                <span class="pill" th:text="${image.categoryLabel}">Category</span>
+                <img th:src="@{${image.imageUrl}}" alt="Uploaded vehicle photo" style="width:100%;border-radius:14px;margin-top:8px;">
+            </div>
+        </div>
+    </div>
+</main>
+<script>
+    const categoryCards = document.querySelectorAll('.mobile-category-card');
+    const categoryRadios = document.querySelectorAll('.mobile-category-card input[type="radio"]');
+    const categorySelect = document.getElementById('categoryCodeSelect');
+
+    function syncCategorySelection() {
+        categoryCards.forEach(card => {
+            const radio = card.querySelector('input[type="radio"]');
+            card.classList.toggle('selected', Boolean(radio && radio.checked));
+        });
+        const checkedRadio = document.querySelector('.mobile-category-card input[type="radio"]:checked');
+        if (checkedRadio && categorySelect) {
+            categorySelect.value = checkedRadio.value;
+        }
+    }
+
+    categoryRadios.forEach(radio => {
+        radio.addEventListener('change', syncCategorySelection);
+    });
+
+    if (categorySelect) {
+        categorySelect.addEventListener('change', () => {
+            categoryRadios.forEach(radio => {
+                radio.checked = radio.value === categorySelect.value;
+            });
+            syncCategorySelection();
+        });
+    }
+
+    syncCategorySelection();
+</script>
+</body>
+</html>
